@@ -5,6 +5,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useUser } from "../context/Usercontext";
 import Link from "next/link";
+import { showSuccess, showError } from "@/lib/swal";
 
 export default function LoginPage() {
   const [form, setForm] = useState({
@@ -45,9 +46,9 @@ export default function LoginPage() {
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         const data = error.response?.data;
-        alert(data?.message || "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.");
+        showError("Lỗi đăng nhập", data?.message || "Vui lòng kiểm tra lại thông tin.");
       } else {
-        alert("Có lỗi xảy ra kết nối với hệ thống.");
+        showError("Lỗi kết nối", "Có lỗi xảy ra kết nối với hệ thống.");
       }
     } finally {
       setLoading(false);

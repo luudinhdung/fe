@@ -17,6 +17,19 @@ bun dev
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Running ngrok for frontend
+If you want to expose the frontend through ngrok, run:
+
+```bash
+npm run ngrok
+```
+
+This will create a tunnel from the public ngrok URL to `http://localhost:3000`.
+
+## Using a public backend host for VNPay
+For VNPay demo, the backend return callback must use a public URL.
+You can expose your backend through Cloudflare Tunnel or another public host,
+then set that public URL in `backend/.env.example` as `VNP_RETURN_URL`.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

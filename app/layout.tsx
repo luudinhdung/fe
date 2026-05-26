@@ -1,6 +1,7 @@
 "use client";
 import "./globals.css";
 import { UserProvider } from "./context/Usercontext";
+import ChatWidget from "./components/ChatWidget";
 
 export default function RootLayout({
   children,
@@ -12,6 +13,7 @@ export default function RootLayout({
       <body>
         <UserProvider>
           {children}
+          <ChatWidget />
         </UserProvider>
       </body>
     </html>

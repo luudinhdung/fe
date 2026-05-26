@@ -1,12 +1,16 @@
 // context/UserContext.tsx
 import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import axios from "axios";
+import { API_URL } from "@/lib/api";
 
 type User = {
   id: number;
   email: string;
   name: string;
   role: "user" | "admin";
+  avatarUrl?: string;
+  address?: string;
+  telephone?: string;
 } | null;
 
 type UserContextType = {
@@ -25,7 +29,7 @@ export const UserProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await axios.get("http://localhost:3001/users/me", {
+        const res = await axios.get(`${API_URL}/users/me`, {
           withCredentials: true,
         });
         setUser(res.data);
@@ -46,7 +50,7 @@ useEffect(() => {
   if (user?.role === "admin") return;
 
   // ✅ còn lại đều tính (guest + user)
-  fetch("http://localhost:3001/analytics/analytics/view", {
+  fetch(`${API_URL}/analytics/view`, {
     method: "POST",
     credentials: "include",
   });

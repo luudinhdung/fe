@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { useUser } from "@/app/context/Usercontext";
 import Header from "@/app/components/Header";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { API_URL, uploadUrl } from "@/lib/api";
 
 interface OrderItem {
   id: number;
@@ -24,6 +25,10 @@ interface Order {
   createdAt: string;
   status: string;
   items: OrderItem[];
+  payment?: {
+    method: string;
+    status: string;
+  };
 }
 
 export default function OrdersPage() {
@@ -33,6 +38,18 @@ export default function OrdersPage() {
   const [actionLoading, setActionLoading] = useState<number | null>(null);
 
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const payment = searchParams.get("payment");
+    if (payment === "success") {
+      alert("Thanh toán thành công! 🎉");
+      router.replace("/orders"); // remove query param
+    } else if (payment === "failed") {
+      alert("Thanh toán thất bại. Vui lòng thử lại.");
+      router.replace("/orders");
+    }
+  }, [searchParams, router]);
 
   // 🎨 Style trạng thái
   const getStatusStyle = (status: string) => {
@@ -63,7 +80,7 @@ export default function OrdersPage() {
 
   const fetchOrders = async () => {
     try {
-      const res = await axios.get("http://localhost:3001/orders", {
+      const res = await axios.get(`${API_URL}/orders`, {
         withCredentials: true,
       });
       setOrders(res.data);
@@ -84,11 +101,17 @@ export default function OrdersPage() {
     try {
       setActionLoading(orderId);
 
-      await axios.patch(
-        `http://localhost:3001/orders/${orderId}/status`,
-        { status: "DELIVERED" },
+      const res = await axios.put(
+        `${API_URL}/orders/${orderId}/confirm`,
+        {},
         { withCredentials: true }
       );
+
+      if (res.data.reward) {
+        alert(`Xác nhận thành công! 🎉\nBạn nhận được Voucher: ${res.data.reward.code}\n(${res.data.reward.description})`);
+      } else {
+        alert("Xác nhận đã nhận hàng thành công 🎉");
+      }
 
       await fetchOrders();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -196,7 +219,7 @@ export default function OrdersPage() {
                     className="flex items-center gap-4 border-t pt-3"
                   >
                     <img
-                      src={`http://localhost:3001/uploads/${item.product.imageUrl[0]}`}
+                      src={uploadUrl(item.product.imageUrl[0])}
                       className="w-16 h-20 object-cover rounded-xl border"
                     />
 
@@ -233,6 +256,7 @@ export default function OrdersPage() {
                   </button>
                 </div>
               )}
+
             </div>
           ))}
         </div>

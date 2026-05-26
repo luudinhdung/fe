@@ -10,7 +10,9 @@ import {
   Settings, 
   LogOut, 
   Bell,
-  Search
+  Search,
+  Tag,
+  MessageSquare
 } from "lucide-react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
@@ -44,8 +46,10 @@ export default function AdminLayout({
   const menuItems = [
     { name: "Dashboard", icon: LayoutDashboard, href: "/admin" },
     { name: "Sản phẩm", icon: Package, href: "/admin/products" },
+    { name: "Danh mục", icon: Tag, href: "/admin/categories" },
     { name: "Người dùng", icon: Users, href: "/admin/users" },
     { name: "Đơn hàng", icon: ShoppingCart, href: "/admin/orders" },
+    { name: "Đánh giá", icon: MessageSquare, href: "/admin/reviews" },
   ];
 
   return (

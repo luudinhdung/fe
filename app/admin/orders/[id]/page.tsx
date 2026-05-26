@@ -4,10 +4,12 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { API_URL, uploadUrl } from "@/lib/api";
+import socket from "@/lib/socket";
+import { showSuccess, showError } from "@/lib/swal";
 
 export default function OrderDetailPage() {
   const { id } = useParams();
-
   const [order, setOrder] = useState<any>(null);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
@@ -15,13 +17,23 @@ export default function OrderDetailPage() {
   useEffect(() => {
     if (id) {
       fetchOrder();
+
+      const handleUpdate = (data: any) => {
+        if (Number(data.orderId) === Number(id)) fetchOrder();
+      };
+
+      socket.on("order_updated", handleUpdate);
+
+      return () => {
+        socket.off("order_updated", handleUpdate);
+      };
     }
   }, [id]);
 
   const fetchOrder = async () => {
     try {
       const res = await axios.get(
-        `http://localhost:3001/orders/admin/${id}`,
+        `${API_URL}/orders/admin/${id}`,
         {
           withCredentials: true,
         }
@@ -39,16 +51,16 @@ export default function OrderDetailPage() {
   const updateStatus = async () => {
     try {
       await axios.patch(
-        `http://localhost:3001/orders/admin/${id}/status`,
+        `${API_URL}/orders/admin/${id}/status`,
         { status },
         { withCredentials: true }
       );
 
-      alert("✅ Cập nhật trạng thái thành công");
+      await showSuccess("Thành công", "Đã cập nhật trạng thái đơn hàng.");
       fetchOrder();
     } catch (error) {
       console.error(error);
-      alert("❌ Cập nhật thất bại");
+      showError("Thất bại", "Không thể cập nhật trạng thái đơn hàng.");
     }
   };
 
@@ -62,7 +74,7 @@ export default function OrderDetailPage() {
       case "SHIPPED":
         return "Đang giao";
       case "DELIVERED":
-        return "Đã giao";
+        return "Hoàn tất";
       case "CANCELLED":
         return "Đã huỷ";
       default:
@@ -106,7 +118,7 @@ export default function OrderDetailPage() {
                 className="flex gap-4 border border-zinc-800 p-4 rounded-xl hover:bg-zinc-800 transition"
               >
                 <img
-                  src={`http://localhost:3001/uploads/${item.product.imageUrl?.[0]}`}
+                  src={uploadUrl(item.product.imageUrl?.[0])}
                   className="w-24 h-24 object-cover rounded-lg"
                 />
 
@@ -116,7 +128,7 @@ export default function OrderDetailPage() {
                   </h3>
 
                   <p className="text-zinc-400 text-sm">
-                    Số lượng: {item.quantity}
+                    Số lượng: {item.quantity} | Size: {item.variant?.size || "N/A"}
                   </p>
 
                   <p className="text-red-400 font-bold">
@@ -178,9 +190,11 @@ export default function OrderDetailPage() {
               className="w-full p-3 bg-zinc-800 rounded mb-4"
             >
               <option value="PENDING">Chờ xử lý</option>
-              <option value="PAID">Đã thanh toán</option>
+              {order.payment?.method !== "COD" && (
+                <option value="PAID">Đã thanh toán</option>
+              )}
               <option value="SHIPPED">Đang giao</option>
-              <option value="DELIVERED">Đã giao</option>
+              <option value="DELIVERED">Hoàn tất</option>
               <option value="CANCELLED">Đã huỷ</option>
             </select>
 
